@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDM — Institute of Infectious Disease and Molecular Medicine</title>
+<style>
+  :root {
+    --blue1: #002A6D;   --blue1-text: #ffffff;
+    --blue2: #87bdff;   --blue2-text: #002A6D;
+    --blue3: #4d7ab2;   --blue3-text: #ffffff;
+    --teal:  #99cccc;   --teal-text:  #002A6D;
+    --violet: #6258cc;  --violet-text: #ffffff;
+    --yellow: #e3aa12;  --yellow-text: #002A6D;
+    --page-bg: #ffffff;
+    --surface: #f4f6fa;
+    --border: #dde3ee;
+    --border-strong: #b0bcd4;
+    --text-primary: #002A6D;
+    --text-secondary: #4d7ab2;
+    --text-muted: #7a90b0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--page-bg); font-family: "Avenir Next","Avenir",Calibri,"Calibri Light",Arial,sans-serif; color: var(--text-primary); min-height: 100vh; display: flex; flex-direction: column; }
+  .idm-header { background: var(--blue1); padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; }
+  .idm-header .title-block { color: #fff; }
+  .idm-header .title-block h1 { font-size: 18px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .idm-header .title-block p { font-size: 12px; opacity: .75; margin-top: 2px; letter-spacing: .05em; text-transform: uppercase; }
+  .idm-logo-text { font-size: 28px; font-weight: 700; color: #fff; letter-spacing: .06em; }
+  .main { flex: 1; padding: 28px 32px; max-width: 860px; margin: 0 auto; width: 100%; }
+  #crumbs { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .crumb { cursor: pointer; color: var(--blue3); font-weight: 600; }
+  .crumb:hover { text-decoration: underline; }
+  .sep { color: var(--text-muted); }
+  .current { color: var(--blue1); font-weight: 700; }
+  #stage { position: relative; min-height: 420px; }
+  .bubble { display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 50%; cursor: pointer; transition: transform .15s, box-shadow .15s; padding: 10px; box-shadow: 0 2px 8px rgba(0,42,109,.12); }
+  .bubble:hover { transform: scale(1.05); box-shadow: 0 6px 18px rgba(0,42,109,.22); }
+  .bubble:active { transform: scale(0.97); }
+  .profile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; padding-top: 8px; }
+  .profile-card { display: flex; flex-direction: column; align-items: center; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 10px 14px; cursor: pointer; transition: transform .15s, box-shadow .15s; }
+  .profile-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,42,109,.14); border-color: var(--blue3); }
+  .profile-photo { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin-bottom: 10px; border: 2px solid var(--blue2); background: var(--border); }
+  .profile-initials { width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; border: 2px solid var(--blue2); font-size: 18px; font-weight: 700; flex-shrink: 0; }
+  .profile-name { font-size: 12px; font-weight: 700; color: var(--blue1); line-height: 1.3; }
+  .profile-subtitle { font-size: 11px; color: var(--text-secondary); margin-top: 4px; line-height: 1.3; }
+  .profile-link { margin-top: 8px; font-size: 10px; color: var(--blue3); font-weight: 600; letter-spacing: .03em; text-transform: uppercase; }
+  .leaf-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 380px; gap: 16px; text-align: center; }
+  .btn { font: inherit; font-size: 13px; font-weight: 600; padding: 9px 18px; border-radius: 8px; border: 2px solid var(--blue3); background: white; color: var(--blue3); cursor: pointer; transition: background .12s, color .12s; }
+  .btn:hover { background: var(--blue3); color: #fff; }
+  .idm-footer { background: #fff; border-top: 1px solid var(--border); padding: 10px 32px; display: flex; align-items: center; justify-content: space-between; }
+  .idm-footer .uct { font-size: 11px; color: var(--text-muted); letter-spacing: .04em; text-transform: uppercase; font-weight: 600; }
+  .idm-footer .idm-tag { font-size: 11px; font-weight: 700; color: var(--blue1); letter-spacing: .06em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<header class="idm-header">
+  <div class="title-block">
+    <h1>IDM at a glance</h1>
+    <p>Institute of Infectious Disease and Molecular Medicine — UCT</p>
+  </div>
+  <div class="idm-logo-text">IDM</div>
+</header>
+<div class="main">
+  <div id="crumbs"></div>
+  <div id="stage"></div>
+</div>
+<footer class="idm-footer">
+  <span class="uct">University of Cape Town</span>
+  <span class="idm-tag">Institute of Infectious Disease and Molecular Medicine</span>
+</footer>
+<script>
+const BASE_PHOTO = "https://idm.uct.ac.za/sites/default/files/styles/square_med/public/contacts/";
+const SP_BASE = "https://uctcloud.sharepoint.com/sites/IDMDirectorate-DataCollection/Shared%20Documents/Annual%20Report%202025/Member%20Profiles/Jotform%20Profiles/";
+const SP_SUFFIX = "?TeamsCID=c5e76a52-f18e-44fe-b476-991fe522e104";
+function sp(f){ return SP_BASE + f + SP_SUFFIX; }
+function ph(f){ return BASE_PHOTO + f; }
+
+const DATA = {
+  idm: { title:"IDM", subtitle:"the golden triangle", children:["directorate","researchers","platforms"] },
+  directorate: { title:"IDM directorate", subtitle:"support system", color:"blue3", children:["executive","ops_team","ent_team"] },
+  researchers: { title:"IDM researchers", subtitle:"research groups", color:"teal", children:["full","associate","fellows","affiliate","adjunct"] },
+  platforms: { title:"Core tech platforms", subtitle:"shared infrastructure", color:"violet", children:["bsl3","biorepo","flow","trans_hub","mol_phen","microscopy","bioinfo","histology","mil"] },
+
+  // ── DIRECTORATE ──────────────────────────────────────────────────────────
+  executive: {
+    title:"Executive", profiles:true, parentColor:"blue3",
+    people:[
+      { name:"Prof Digby Warner", subtitle:"Director", photo:ph("Digby_Warner.jpg"), url:"https://idm.uct.ac.za/contacts/digby-warner" },
+      { name:"Prof Wendy Burgers", subtitle:"Deputy Director: Research", photo:ph("wendy-burgers-hi-res.png"), url:"https://idm.uct.ac.za/contacts/wendy-burgers" },
+      { name:"Dr Christle de Beer", subtitle:"Deputy Director: Enterprise", photo:ph("Directorate%20-%20Christle%20de%20Beer.jpg"), url:"https://idm.uct.ac.za/contacts/christle-de-beer" },
+      { name:"Ms Selisha Naidoo", subtitle:"Health, Safety, Biosafety & Facilities Manager", photo:ph("Directorate%20-%20Selisha%20Naidoo_0.jpg"), url:"https://idm.uct.ac.za/contacts/selisha-naidoo-0" }
+    ]
+  },
+  ops_team: {
+    title:"Operations team", profiles:true, parentColor:"blue3",
+    people:[
+      { name:"Ms Rayaana Fredericks", subtitle:"Operations Manager", photo:ph("Directorate%20-%20Rayaana%20Fredericks.jpg"), url:"https://idm.uct.ac.za/contacts/rayaana-fredericks" },
+      { name:"Ms Fadwah Booley", subtitle:"Senior Technical Officer", photo:ph("Directorate%20-%20Fadwah%20Booley.jpg"), url:"https://idm.uct.ac.za/contacts/fadwah-booley" },
+      { name:"Ms Nombuso Yende", subtitle:"IDM Compliance Coordinator", photo:ph("migalvanasphotography-8k-img-9392.jpg"), url:"https://idm.uct.ac.za/contacts/nombuso-yende" },
+      { name:"Ms Fiona Mulaudzi", subtitle:"Technical Officer — IDM Laboratory", photo:ph("migalvanasphotography-8k-img-9878.jpg"), url:"https://idm.uct.ac.za/contacts/fiona-mulaudzi" },
+      { name:"Mrs Mufeeda Kassiem", subtitle:"Administrative Assistant & Reception", photo:ph("migalvanasphotography-8k-img-9759.jpg"), url:"https://idm.uct.ac.za/contacts/mufeeda-kassiem" },
+      { name:"Mr Mzoxolo Charlton Batyi", subtitle:"Laboratory Assistant", photo:ph("migalvanasphotography-8k-img-8445.jpg"), url:"https://idm.uct.ac.za/contacts/mzoxolo-chelton-batyi" },
+      { name:"Ms Phumla Bhewuza", subtitle:"Laboratory Assistant", photo:ph("migalvanasphotography-8k-img-8618.jpg"), url:"https://idm.uct.ac.za/contacts/phumla-bhewuza" },
+      { name:"Mr Dominic Godfrey", subtitle:"Laboratory Assistant", photo:ph("migalvanasphotography-8k-img-8527.jpg"), url:"https://idm.uct.ac.za/contacts/dominic-godfrey" },
+      { name:"Ms Londeka Jiya", subtitle:"Laboratory Assistant", photo:ph("migalvanasphotography-8k-img-8414.jpg"), url:"https://idm.uct.ac.za/contacts/londie-jiya" },
+      { name:"Mr Mmuso Mosenye", subtitle:"Laboratory Assistant", photo:ph("migalvanasphotography-8k-img-8382.jpg"), url:"https://idm.uct.ac.za/contacts/mmuso-mosenye" },
+      { name:"Mr Athi Penze", subtitle:"Laboratory Assistant", photo:ph("migalvanasphotography-8k-img-8607.jpg"), url:"https://idm.uct.ac.za/contacts/athi-penze" }
+    ]
+  },
+  ent_team: {
+    title:"Enterprise team", profiles:true, parentColor:"blue3",
+    people:[
+      { name:"Ms Sarah Donlin", subtitle:"Project Manager", photo:ph("migalvanasphotography-8k-img-9615.jpg"), url:"https://idm.uct.ac.za/contacts/sarah-donlin" },
+      { name:"Ms Yulisha Naidoo", subtitle:"Research Visibility Officer", photo:ph("migalvanasphotography-8k-img-9928.jpg"), url:"https://idm.uct.ac.za/contacts/yulisha-naidoo" },
+      { name:"Ms Andruween Kadalie", subtitle:"Program Coordinator", photo:ph("migalvanasphotography-8k-img-9823.jpg"), url:"https://idm.uct.ac.za/contacts/andruween-kadalie" },
+      { name:"Miss Karabo Mbele", subtitle:"Research Administration & Communications Officer", photo:ph("migalvanasphotography-8k-img-0017.jpg"), url:"https://idm.uct.ac.za/contacts/karabo-mbele" },
+      { name:"Ms Zama Murphy", subtitle:"HR Business Partner", photo:ph("migalvanasphotography-8k-img-8893.jpg"), url:"https://idm.uct.ac.za/contacts/murphy-zama" },
+      { name:"Mr Yamkela Mfaku", subtitle:"Administrator", photo:ph("migalvanasphotography-8k-img-9915.jpg"), url:"https://idm.uct.ac.za/contacts/yamkela-mfaku" },
+      { name:"Mrs Mufeeda Kassiem", subtitle:"Administrative Assistant & Reception", photo:ph("migalvanasphotography-8k-img-9759.jpg"), url:"https://idm.uct.ac.za/contacts/mufeeda-kassiem" }
+    ]
+  },
+
+  // ── FULL MEMBERS ─────────────────────────────────────────────────────────
+  full: {
+    title:"Full members", profiles:true, parentColor:"teal",
+    people:[
+      { name:"Prof Stefan Barth", subtitle:"Medical Biotechnology & Immunotherapy Research Unit", photo:ph("Stefan_Barth.jpg"), url:sp("Prof-Dr-Dr-Stefan-Barth-Full-Member.pdf") },
+      { name:"Prof Linda-Gail Bekker", subtitle:"Desmond Tutu HIV Centre", photo:ph("Linda-Gail_Bekker.jpg"), url:sp("Linda-Gail-Bekker-Full-Member.pdf") },
+      { name:"Prof Jonathan Blackburn", subtitle:"Applied Proteomics & Chemical Biology Group", photo:ph("Jonathan_Blackburn.jpg"), url:sp("Prof-Jonathan-Blackburn-Full-Member.pdf") },
+      { name:"Emer.Prof Frank Brombacher", subtitle:"Cytokines and Disease Group", photo:ph("Frank_Brombacher.jpg"), url:sp("Prof-Frank-Brombacher-Full-Member_Profile.pdf") },
+      { name:"Prof Wendy Burgers", subtitle:"Deputy Director, IDM", photo:ph("wendy-burgers-hi-res.png"), url:sp("Prof-Wendy-Burgers-Full-Member.pdf") },
+      { name:"Prof Kelly Chibale", subtitle:"Drug Discovery Group", photo:ph("Kelly_Chibale.jpg"), url:sp("Prof-Kelly-Chibale-Full-Member.pdf") },
+      { name:"Prof Helen Cox", subtitle:"CIDRI-Africa", photo:ph("Helen_Cox.jpg"), url:sp("Prof-Helen-Cox-Full-Member.pdf") },
+      { name:"Prof Collet Dandara", subtitle:"Pharmacogenomics, Drug Metabolism & Cancer Research Group", photo:ph("Collet_Dandara.jpg"), url:sp("Professor-Collet-Dandara-Full-Member.pdf") },
+      { name:"Prof Reto Guler", subtitle:"Division of Immunology", photo:ph("Reto_Guler.jpg"), url:sp("Prof-Reto-Guler-Full-Member.pdf") },
+      { name:"Prof Janet Hapgood", subtitle:"Department of Molecular & Cell Biology", photo:ph("Janet_Hapgood.jpg"), url:sp("Professor-Emerita-Janet-Hapgood-Full-Member.pdf") },
+      { name:"Prof Mark Hatherill", subtitle:"South African Tuberculosis Vaccine Initiative", photo:ph("Mark_Hatherill.jpg"), url:sp("Professor-Mark-Hatherill-Full-Member.pdf") },
+      { name:"Prof Bill Horsnell", subtitle:"Parasite Immune Regulation Laboratory", photo:ph("William_Horsnell.jpg"), url:sp("Prof-William-Bill-Horsnell-Full-Member_Profile.pdf") },
+      { name:"Emer.Prof Greg Hussey", subtitle:"Vaccines for Africa", photo:ph("Gregory_Hussey.jpg"), url:sp("Prof-Gregory-Hussey-Full-Member_Profile.pdf") },
+      { name:"Prof Muazzam Jacobs", subtitle:"Experimental Tuberculosis & Immunology Research Group", photo:ph("Muazzam_Jacobs.jpg"), url:sp("Prof-Muazzam-Jacobs-Full-Member.pdf") },
+      { name:"Prof Heather Jaspan", subtitle:"Division of Immunology", photo:ph("Heather_Jaspan.jpg"), url:sp("Heather-B-Jaspan-Full-Member.pdf") },
+      { name:"Prof Darren Martin", subtitle:"Computational Biology Group", photo:ph("Darren_Martin.jpg"), url:sp("Prof-Darren-Martin-Full-Member.pdf") },
+      { name:"Prof Graeme Meintjes", subtitle:"Wellcome Centre for Infectious Diseases Research in Africa", photo:ph("Graeme_Meintjes.jpg"), url:sp("Professor-Graeme-Meintjes-Full-Member.pdf") },
+      { name:"Emer.Prof Robert Millar", subtitle:"Receptor Biology Group", photo:ph("Robert_Millar.jpg"), url:sp("Prof-Robert-Millar-Full-Member_Profile.pdf") },
+      { name:"Emer.Prof Valerie Mizrahi", subtitle:"UCT Molecular Mycobacteriology Research Unit", photo:ph("Valerie_Mizrahi.jpg"), url:sp("Valerie-Mizrahi-Full-Member.pdf") },
+      { name:"Prof Nicola Mulder", subtitle:"Computational Biology Group", photo:ph("Nicola_Mulder.jpg"), url:sp("Prof-Nicola-Mulder-Full-Member.pdf") },
+      { name:"Prof Elisa Nemes", subtitle:"SATVI", photo:ph("Elisa_Nemes.jpg"), url:sp("Prof-Elisa-Nemes-Full-Member.pdf") },
+      { name:"Prof Catherine Orrell", subtitle:"Desmond Tutu HIV Centre", photo:ph("Catherine_Orrell.jpg"), url:sp("Catherine-Orrell-Full-Member.pdf") },
+      { name:"Prof Suraj Parihar", subtitle:"Department of Pathology", photo:ph("Suraj_Parihar.jpg"), url:sp("Associate-Professor-Suraj-Parihar-Full-Member.pdf") },
+      { name:"Emer.Prof Raj Ramesar", subtitle:"Human Genetics Research Unit", photo:ph("Raj_Ramesar.jpg"), url:sp("Prof-Raj-Ramesar-Full-Member_Profile.pdf") },
+      { name:"Dr Catherine Riou", subtitle:"Division of Medical Virology", photo:ph("Catherine_Riou.jpg"), url:sp("Dr-Catherine-Riou-Full-Member.pdf") },
+      { name:"Emer.Prof Ed Rybicki", subtitle:"URC Biopharming Research Unit", photo:ph("Ed_Rybicki.jpg"), url:sp("Emeritus-Professor-Edward-P-Rybicki-Full-Member.pdf") },
+      { name:"Prof Tom Scriba", subtitle:"SATVI", photo:ph("Thomas_Scriba.jpg"), url:sp("Prof-Thomas-Scriba-Full-Member.pdf") },
+      { name:"Emer.Prof Ed Sturrock", subtitle:"Zinc Metalloprotease Research Group", photo:ph("Ed_Sturrock.jpg"), url:sp("Snr-Scholar-Emer-Prof-Edward-Sturrock-Full-Member.pdf") },
+      { name:"Prof Digby Warner", subtitle:"Director, IDM", photo:ph("Digby_Warner.jpg"), url:sp("Professor-Digby-Warner-Full-Member.pdf") },
+      { name:"Hon.Prof Robert Wilkinson", subtitle:"CIDRI-Africa", photo:ph("Robert_Wilkinson.jpg"), url:sp("Honorary-Professor-Robert-J-WILKINSON-Full-Member.pdf") },
+      { name:"Emer.Prof Anna-Lise Williamson", subtitle:"Viral Vaccine Development Group", photo:ph("Anna-Lise_Williamson.jpg"), url:sp("E-Professor-Anna-Lise-Williamson-Full-Member_Profile.pdf") },
+      { name:"Prof Carolyn Williamson", subtitle:"HIV Diversity & Pathogenesis Research Group", photo:ph("Carolyn_Williamson.jpg"), url:sp("Carolyn-Williamson-Full-Member.pdf") },
+      { name:"Emer.Prof Robin Wood", subtitle:"Desmond Tutu HIV Centre", photo:ph("Robin_Wood.jpg"), url:sp("Prof-Robin-Wood-Full-Member.pdf") }
+    ]
+  },
+
+  // ── ASSOCIATE MEMBERS ────────────────────────────────────────────────────
+  associate: {
+    title:"Associate members", profiles:true, parentColor:"teal",
+    people:[
+      { name:"Dr Katherine Antel", subtitle:"Associate Member", photo:ph("Katherine_Antel.jpg"), url:sp("Associate-Prof-Katherine-Antel-Associate-Member.pdf") },
+      { name:"Dr Felix Dube", subtitle:"Associate Member", photo:ph("Felix_Dube.jpg"), url:sp("Dr-Felix-Sizwe-Dube-Associate-Member.pdf") },
+      { name:"Dr Anna Happel", subtitle:"Associate Member", photo:ph("Anna_Happel.jpg"), url:sp("Dr-Anna-Ursula-Happel-Associate-Member.pdf") },
+      { name:"A/Prof Claire Hoving", subtitle:"Associate Member", photo:ph("Claire_Hoving.jpg"), url:sp("Associate-Professor-J-Claire-Hoving-Associate-Member.pdf") },
+      { name:"Dr Lindi Masson", subtitle:"Associate Member", photo:ph("Lindi_Masson.jpg"), url:sp("Dr-Lindi-Masson-Associate-Member.pdf") },
+      { name:"A/Prof Keren Middelkoop", subtitle:"Associate Member", photo:ph("Keren_Middelkoop.jpg"), url:sp("Assoc-Prof-Keren-Middelkoop-Associate-Member.pdf") },
+      { name:"A/Prof Joseph Raimondo", subtitle:"Neurophysiology Research Group", photo:ph("Joseph_Raimondo.jpg"), url:sp("A-Prof-Joseph-Raimondo-Associate-Member.pdf") },
+      { name:"A/Prof Virginie Rozot", subtitle:"Associate Member", photo:ph("Virginie_Rozot.jpg"), url:sp("Dr-Virginie-Rozot-Associate-Member.pdf") },
+      { name:"Dr Muki Shey", subtitle:"Associate Member", photo:ph("Muki_Shey.jpg"), url:sp("Dr-Muki-Shey-Associate-Member.pdf") },
+      { name:"Dr Vinayak Singh", subtitle:"Associate Member", photo:ph("Vinayak_Singh.jpg"), url:sp("Dr-Vinayak-Singh-Associate-Member.pdf") },
+      { name:"A/Prof Sean Wasserman", subtitle:"Associate Member", photo:ph("Sean_Wasserman.jpg"), url:sp("Assoc-Prof-Sean-Wasserman-Associate-Member.pdf") }
+    ]
+  },
+
+  // ── FELLOWS ──────────────────────────────────────────────────────────────
+  fellows: {
+    title:"IDM fellows", profiles:true, parentColor:"teal",
+    people:[
+      { name:"Dr Melissa-Rose Abrahams", subtitle:"IDM Fellow", photo:ph("Melissa-Rose_Abrahams.jpg"), url:sp("Dr-Melissa-Rose-Abrahams-Fellow.pdf") },
+      { name:"Dr Rubina Bunjun", subtitle:"IDM Fellow", photo:ph("Ruby_Bunjun.jpg"), url:sp("Dr-Ruby-Bunjun-Fellow.pdf") },
+      { name:"Dr Sonwabile Dzanibe", subtitle:"IDM Fellow", photo:ph("Sonwabile_Dzanibe.jpg"), url:sp("Sonwabile-Dzanibe-Fellow.pdf") },
+      { name:"Dr Tariq Ganief", subtitle:"IDM Fellow", photo:ph("Tariq_Ganief.jpg"), url:sp("Dr-Tariq-Ganief-Fellow_Profile.pdf") },
+      { name:"Dr Sophia Gessner", subtitle:"IDM Fellow", photo:ph("Sophia_Gessner.jpg"), url:sp("Dr-Sophia-Gessner-Fellow.pdf") },
+      { name:"Dr Katherine Gill", subtitle:"IDM Fellow", photo:ph("Katherine_Gill.jpg"), url:sp("Katherine-Gill-Fellow.pdf") },
+      { name:"Dr Anastasia Koch", subtitle:"IDM Fellow", photo:ph("Anastasia_Koch.jpg"), url:sp("Dr-Anastasia-Koch-Fellow.pdf") },
+      { name:"Dr Simon Mendelsohn", subtitle:"IDM Fellow", photo:ph("Simon_Mendelsohn.jpg"), url:sp("Assoc-Prof-Simon-Mendelsohn-Fellow.pdf") },
+      { name:"Dr Munyaradzi Musvosvi", subtitle:"IDM Fellow", photo:ph("Munyaradzi_Musvosvi.jpg"), url:sp("Dr-Munyaradzi-Musvosvi-Fellow.pdf") },
+      { name:"Dr Oluwafemi Oluwole", subtitle:"IDM Fellow", photo:ph("Oluwafemi_Oluwole.jpg"), url:sp("Oluwafemi-Gabriel-Oluwole-Fellow.pdf") },
+      { name:"Dr Tanko Fatime Ramla", subtitle:"IDM Fellow", photo:ph("Tanko_Ramla.jpg"), url:sp("Dr-Tanko-Fatime-Ramla-Fellow_Profile.pdf") },
+      { name:"Dr Charlotte Schutz", subtitle:"IDM Fellow", photo:ph("Charlotte_Schutz.jpg"), url:sp("Dr-Charlotte-Schutz-Fellow.pdf") },
+      { name:"Dr Musalula Sinkala", subtitle:"IDM Fellow", photo:ph("Musalula_Sinkala.jpg"), url:sp("Musalula-Sinkala-Fellow.pdf") },
+      { name:"Dr Nyarai Soko", subtitle:"IDM Fellow", photo:ph("Nyarai_Soko.jpg"), url:sp("Dr-Nyarai-Desiree-Soko-Fellow.pdf") },
+      { name:"Dr Pauline van der Watt", subtitle:"IDM Fellow", photo:ph("Pauline_van_der_Watt.jpg"), url:sp("Dr-Pauline-van-der-Watt-Fellow.pdf") },
+      { name:"Dr Kathryn Wicht", subtitle:"IDM Fellow", photo:ph("Kathryn_Wicht.jpg"), url:sp("Dr-Kathryn-Wicht-Fellow.pdf") },
+      { name:"Dr John Woodland", subtitle:"IDM Fellow", photo:ph("John_Woodland.jpg"), url:sp("Dr-John-Woodland-Fellow.pdf") },
+      { name:"Dr Michael Zulu", subtitle:"IDM Fellow", photo:ph("Michael_Zulu.jpg"), url:sp("Dr-Michael-Zulu-Fellow.pdf") }
+    ]
+  },
+
+  // ── AFFILIATE & ADJUNCT — direct links ───────────────────────────────────
+  affiliate: { title:"Affiliate members", directLink:"https://idm.uct.ac.za/affiliate-members", parentColor:"teal" },
+  adjunct:   { title:"Adjunct members",   directLink:"https://idm.uct.ac.za/adjunct-members",  parentColor:"teal" },
+
+  // ── PLATFORMS ────────────────────────────────────────────────────────────
+  bsl3:       { title:"BSL III",                  leaf:true, parentColor:"violet" },
+  biorepo:    { title:"Biorepository",            leaf:true, parentColor:"violet" },
+  flow:       { title:"Flow cytometry",           leaf:true, parentColor:"violet" },
+  trans_hub:  { title:"Translation hub",          leaf:true, parentColor:"violet" },
+  mol_phen:   { title:"Molecular phenotyping",    leaf:true, parentColor:"violet" },
+  microscopy: { title:"Microscopy",               leaf:true, parentColor:"violet" },
+  bioinfo:    { title:"Bioinformatics",           leaf:true, parentColor:"violet" },
+  histology:  { title:"Histology",               leaf:true, parentColor:"violet" },
+  mil:        { title:"Microbial interactions lab", leaf:true, parentColor:"violet" }
+};
+
+const css = getComputedStyle(document.documentElement);
+const get = v => css.getPropertyValue(v).trim();
+const COLORS = {
+  blue1:  { bg:get('--blue1'),  text:get('--blue1-text')  },
+  blue2:  { bg:get('--blue2'),  text:get('--blue2-text')  },
+  blue3:  { bg:get('--blue3'),  text:get('--blue3-text')  },
+  teal:   { bg:get('--teal'),   text:get('--teal-text')   },
+  violet: { bg:get('--violet'), text:get('--violet-text') },
+  gray:   { bg:'#e8edf5',       text:get('--blue1')       }
+};
+
+let path = ["idm"];
+
+function initials(name){
+  const parts = name.replace(/^(Prof|Dr|A\/Prof|Emer\.Prof|Hon\.Prof|Mr|Ms|Mrs|Miss)\s+/i,'').split(' ');
+  return (parts[0][0]+(parts[parts.length-1][0]||'')).toUpperCase();
+}
+
+function render(){
+  const stage = document.getElementById('stage');
+  const crumbsEl = document.getElementById('crumbs');
+  stage.innerHTML = ""; crumbsEl.innerHTML = "";
+
+  path.forEach((key,i)=>{
+    const span = document.createElement('span');
+    span.textContent = DATA[key].title;
+    if(i < path.length-1){ span.className='crumb'; span.onclick=()=>{path=path.slice(0,i+1);render();} }
+    else { span.className='current'; }
+    crumbsEl.appendChild(span);
+    if(i < path.length-1){ const sep=document.createElement('span'); sep.textContent='›'; sep.className='sep'; crumbsEl.appendChild(sep); }
+  });
+
+  const currentKey = path[path.length-1];
+  const node = DATA[currentKey];
+
+  // Direct link nodes (affiliate, adjunct)
+  if(node.directLink){
+    window.open(node.directLink,'_blank','noopener');
+    path.pop(); render(); return;
+  }
+
+  // Profile cards
+  if(node.profiles){
+    const grid = document.createElement('div');
+    grid.className = "profile-grid";
+    node.people.forEach(p=>{
+      const card = document.createElement('div');
+      card.className = "profile-card";
+      const ini = initials(p.name);
+      const c = COLORS[node.parentColor] || COLORS.gray;
+      card.innerHTML = `
+        <img class="profile-photo" src="${p.photo}" alt="${p.name}"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="profile-initials" style="display:none;background:${c.bg};color:${c.text};">${ini}</div>
+        <div class="profile-name">${p.name}</div>
+        <div class="profile-subtitle">${p.subtitle}</div>
+        <div class="profile-link">View profile ↗</div>
+      `;
+      card.onclick = ()=>window.open(p.url,'_blank','noopener');
+      grid.appendChild(card);
+    });
+    stage.appendChild(grid);
+    return;
+  }
+
+  // Leaf placeholder
+  if(node.leaf){
+    const c = COLORS[node.parentColor]||COLORS.gray;
+    const wrap = document.createElement('div');
+    wrap.className="leaf-wrap";
+    wrap.innerHTML=`
+      <div style="width:130px;height:130px;border-radius:50%;background:${c.bg};display:flex;align-items:center;justify-content:center;padding:16px;box-shadow:0 2px 10px rgba(0,42,109,.15);">
+        <span style="font-size:13px;font-weight:700;color:${c.text};line-height:1.3;text-align:center;">${node.title}</span>
+      </div>
+      <p style="font-size:14px;color:var(--text-muted);max-width:360px;">No detail mapped yet. Let me know what should live here and we'll add it.</p>
+    `;
+    stage.appendChild(wrap);
+    return;
+  }
+
+  // Hub/bubble view
+  const children = node.children;
+  const n = children.length;
+  const size   = n<=3?148:n<=5?118:93;
+  const radius = n<=3?152:n<=5?178:198;
+  const cx=360,cy=205;
+  const container=document.createElement('div');
+  container.style.cssText=`position:relative;width:100%;height:${radius*2+size+50}px;`;
+  const cColor = currentKey==='idm'?COLORS.blue1:COLORS[node.color];
+  const centre=document.createElement('div');
+  centre.className="bubble";
+  centre.style.cssText=`position:absolute;left:${cx-75}px;top:${cy-75}px;width:150px;height:150px;background:${cColor.bg};cursor:default;`;
+  centre.innerHTML=`<div><div style="font-size:15px;font-weight:700;color:${cColor.text};">${node.title}</div>${node.subtitle?`<div style="font-size:11px;color:${cColor.text};opacity:.75;margin-top:4px;text-transform:uppercase;letter-spacing:.03em;">${node.subtitle}</div>`:''}</div>`;
+  container.appendChild(centre);
+  children.forEach((childKey,i)=>{
+    const child=DATA[childKey];
+    const angle=(i/n)*2*Math.PI-Math.PI/2;
+    const x=cx+radius*Math.cos(angle),y=cy+radius*Math.sin(angle);
+    const childColor=COLORS[child.color]||COLORS[node.color]||COLORS[child.parentColor]||COLORS.gray;
+    const dx=x-cx,dy=y-cy,fullLen=Math.sqrt(dx*dx+dy*dy),len=fullLen-size/2-75,ang=Math.atan2(dy,dx)*180/Math.PI;
+    const line=document.createElement('div');
+    line.style.cssText=`position:absolute;left:${cx}px;top:${cy}px;width:${len}px;height:1px;background:var(--border-strong);opacity:.6;transform-origin:0 0;transform:rotate(${ang}deg) translateX(75px);`;
+    container.appendChild(line);
+    const bub=document.createElement('div');
+    bub.className="bubble";
+    bub.style.cssText=`position:absolute;left:${x-size/2}px;top:${y-size/2}px;width:${size}px;height:${size}px;background:${childColor.bg};`;
+    bub.innerHTML=`<span style="font-size:${size<105?11:12}px;font-weight:700;color:${childColor.text};line-height:1.3;">${child.title}</span>`;
+    bub.onclick=()=>{
+      if(child.directLink){ window.open(child.directLink,'_blank','noopener'); }
+      else { path.push(childKey); render(); }
+    };
+    container.appendChild(bub);
+  });
+  stage.appendChild(container);
+}
+render();
+</script>
+</body>
+</html>
